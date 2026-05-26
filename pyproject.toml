@@ -1,0 +1,13 @@
+[project]
+name = "acme-billing-svc"
+version = "0.8.2"
+description = "Stripe integration + subscriptions for the Acme Workflow platform"
+requires-python = ">=3.12"
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

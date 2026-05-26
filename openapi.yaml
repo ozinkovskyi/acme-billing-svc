@@ -1,0 +1,141 @@
+openapi: 3.1.0
+info:
+  title: Acme Billing Service
+  version: 0.8.2
+  description: Internal billing service — subscriptions, invoices, Stripe integration.
+
+servers:
+  - url: http://acme-billing-svc.internal:4002
+    description: Internal
+
+paths:
+  /subscriptions:
+    get:
+      summary: Get subscription for a user
+      operationId: getSubscriptionForUser
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+        '404':
+          description: No active subscription
+
+  /subscriptions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    patch:
+      summary: Update subscription (plan change, cancel-at-period-end)
+      operationId: updateSubscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plan:
+                  type: string
+                  enum: [free, starter, pro, enterprise]
+                cancelAtPeriodEnd:
+                  type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+
+  /invoices:
+    get:
+      summary: List invoices for a user
+      operationId: listInvoicesForUser
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invoice'
+
+  /webhooks/stripe:
+    post:
+      summary: Incoming Stripe webhook
+      operationId: handleStripeWebhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Acknowledged
+
+components:
+  schemas:
+    Subscription:
+      type: object
+      required: [id, userId, plan, status]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        plan:
+          type: string
+          enum: [free, starter, pro, enterprise]
+        status:
+          type: string
+          enum: [active, past_due, canceled, trialing]
+        currentPeriodEnd:
+          type: string
+          format: date-time
+        cancelAtPeriodEnd:
+          type: boolean
+    Invoice:
+      type: object
+      required: [id, userId, amountDue, currency, status]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        subscriptionId:
+          type: string
+        amountDue:
+          type: integer
+          description: amount in cents
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [draft, open, paid, void, uncollectible]
+        dueDate:
+          type: string
+          format: date
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+        stripeInvoiceId:
+          type: string
