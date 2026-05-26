@@ -6,7 +6,7 @@ from app.routes import invoices, subscriptions, webhooks
 
 app = FastAPI(
     title="Acme Billing Service",
-    version="0.8.2",
+    version="0.8.3",
     description="Subscriptions + invoices + Stripe integration",
 )
 

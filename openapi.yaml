@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Acme Billing Service
-  version: 0.8.2
+  version: 0.8.3
   description: Internal billing service — subscriptions, invoices, Stripe integration.
 
 servers:

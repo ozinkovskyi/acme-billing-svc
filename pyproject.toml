@@ -1,6 +1,6 @@
 [project]
 name = "acme-billing-svc"
-version = "0.8.2"
+version = "0.8.3"
 description = "Stripe integration + subscriptions for the Acme Workflow platform"
 requires-python = ">=3.12"
 
