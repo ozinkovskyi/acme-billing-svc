@@ -52,3 +52,13 @@ The canonical state lives in Stripe, not in our DB. If our `invoices`/`subscript
 4. Resume writes.
 
 Total RTO: ~1 hour for our customer base size.
+
+## Trial extension
+
+For enterprise prospects, the trial period can be extended via:
+
+```python
+stripe.Subscription.modify("sub_xxx", trial_end="now+30d")
+```
+
+Requires support-tier permissions; logged to audit trail.
